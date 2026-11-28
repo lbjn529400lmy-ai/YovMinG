@@ -411,7 +411,8 @@ async function cloudFlush(){if(!cloudReady()||cloud.busy||cloud.blocked||!cloud.
 async function cloudCheckRemote(){if(!cloudReady()||cloud.busy||cloud.blocked||cloud.checking||document.visibilityState==='hidden')return;
  if(cloud.dirty){await cloudFlush();return}
  cloud.checking=true;
- try{const row=await cloudFetchRow();if(row&&row.revision>cloud.revision){db=sanitize(row.payload);cloud.revision=row.revision;await save();render();cloud.lastSync=Date.now();cloudPendingStore(false);cloudStatus('已同步 · 云端有新数据');toast('已接收其他设备的最新数据。')}else cloudStatus('已同步')}
+ const checkedRevision=cloud.revision;
+ try{const row=await cloudFetchRow();if(cloud.dirty||cloud.busy||cloud.blocked||cloud.revision!==checkedRevision)return;if(row&&row.revision>cloud.revision){db=sanitize(row.payload);cloud.revision=row.revision;await save();render();cloud.lastSync=Date.now();cloudPendingStore(false);cloudStatus('已同步 · 云端有新数据');toast('已接收其他设备的最新数据。')}else cloudStatus('已同步')}
  finally{cloud.checking=false}
 }
 function cloudConflictDialog(){openModal('<h2>云端数据出现版本冲突</h2><p>另一台设备先保存了新数据。为了避免客户账本和订单数据被覆盖，本设备已暂停自动同步。请先导出当前备份，再决定使用哪份数据。</p><div class="note warning">“使用云端数据”会丢弃本机尚未上传的更改。“本机覆盖云端”会覆盖另一台设备的最近更改。建议先备份两端再操作。</div>',[
@@ -430,6 +431,7 @@ async function cloudLogout(){if(cloud.dirty){await cloudFlush().catch(()=>{});if
 async function cloudStart(){cloud.bootstrapConfig=await cloudLoadBootstrap();cloud.config=cloudConfig();cloudShowGate(true);
  const s=sessionStorage.getItem(CLOUD_SESSION_KEY);if(s&&cloud.config){try{cloud.session=JSON.parse(s);await cloudInitialLoad();return}catch(e){cloud.session=null;sessionStorage.removeItem(CLOUD_SESSION_KEY);cloudShowGate(true);cloudError('自动登录未成功：'+e.message)}}
 }
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloudReady())cloudCheckRemote().catch(err=>cloudStatus('连接异常 · '+err.message))});
 window.addEventListener('online',()=>{if(cloudReady()){cloudStatus('网络恢复，准备同步');if(cloud.dirty)cloudFlush().catch(()=>{});else cloudCheckRemote().catch(()=>{})}});
 window.addEventListener('beforeunload',e=>{if(cloud.dirty&&cloudReady()){e.preventDefault();e.returnValue='尚有未同步账目'}});
 document.addEventListener('submit',async e=>{

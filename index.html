@@ -375,7 +375,7 @@ async function cloudRequest(path,method='GET',body=null,authenticated=true){cons
 }
 async function cloudRefresh(){if(!cloud.session?.refresh_token)throw Error('需要重新登录。');const c=cloud.config;
  const res=await fetch(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:cloud.session.refresh_token})});
- const data=await res.json();if(!res.ok||!data.access_token){cloud.session=null;sessionStorage.removeItem(CLOUD_SESSION_KEY);cloudShowGate(true);throw Error('登录过期，请重新登录。')}
+ const data=await res.json();if(!res.ok||!data.access_token){if(res.status===400||res.status===401||res.status===403){cloud.session=null;sessionStorage.removeItem(CLOUD_SESSION_KEY);cloudShowGate(true);throw Error('登录过期，请重新登录。')}throw Error('暂时无法恢复登录，请检查网络后重试。')}
  cloudSetSession(data);return data;
 }
 function cloudSetSession(data){cloud.session={access_token:data.access_token,refresh_token:data.refresh_token,user:data.user||cloud.session?.user,expiresAt:Date.now()+(data.expires_in||3600)*1000};sessionStorage.setItem(CLOUD_SESSION_KEY,JSON.stringify(cloud.session))}
@@ -429,7 +429,7 @@ async function cloudLogout(){if(cloud.dirty){await cloudFlush().catch(()=>{});if
  sessionStorage.removeItem(CLOUD_SESSION_KEY);localStorage.removeItem(CLOUD_PENDING_KEY);db=EMPTY();await save();render();cloudStatus('未登录');cloudShowGate(true)
 }
 async function cloudStart(){cloud.bootstrapConfig=await cloudLoadBootstrap();cloud.config=cloudConfig();cloudShowGate(true);
- const s=sessionStorage.getItem(CLOUD_SESSION_KEY);if(s&&cloud.config){try{cloud.session=JSON.parse(s);await cloudInitialLoad();return}catch(e){cloud.session=null;sessionStorage.removeItem(CLOUD_SESSION_KEY);cloudShowGate(true);cloudError('自动登录未成功：'+e.message)}}
+ const s=sessionStorage.getItem(CLOUD_SESSION_KEY);if(s&&cloud.config){try{cloud.session=JSON.parse(s);await cloudInitialLoad();return}catch(e){cloud.session=null;cloudShowGate(true);cloudError('自动登录未成功：'+e.message)}}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloudReady())cloudCheckRemote().catch(err=>cloudStatus('连接异常 · '+err.message))});
 window.addEventListener('online',()=>{if(cloudReady()){cloudStatus('网络恢复，准备同步');if(cloud.dirty)cloudFlush().catch(()=>{});else cloudCheckRemote().catch(()=>{})}});

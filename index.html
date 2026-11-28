@@ -140,6 +140,21 @@ th{background:rgba(235,241,249,.62);color:#8390a3;font-size:12px}th,td{padding:1
 @media(max-width:460px){.kpi .value{font-size:18px}.kpi .label{font-size:12px}.kpi .bubble{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
+<style>
+/* Unify the sidebar, header and content into one continuous surface. */
+:root{--workspace-gutter:clamp(22px,2.2vw,38px)}
+.sidebar{background:rgba(239,245,253,.42);border-right:1px solid rgba(255,255,255,.45);box-shadow:inset -1px 0 rgba(130,152,184,.08)}
+.main{max-width:none;width:calc(100% - 238px);padding:0 var(--workspace-gutter) 56px}
+.topbar{margin:0 calc(-1 * var(--workspace-gutter)) 24px;padding:0 var(--workspace-gutter);background:rgba(237,243,251,.42);border-bottom:1px solid rgba(255,255,255,.38);box-shadow:0 1px rgba(132,152,182,.06)}
+#content{width:100%;max-width:none}
+@media(max-width:1180px){.main{padding:0 var(--workspace-gutter) 40px}}
+@media(max-width:760px){
+ :root{--workspace-gutter:16px}
+ .sidebar{width:60px;background:rgba(239,245,253,.65)}
+ .main{width:calc(100% - 60px);margin-left:60px;padding:0 var(--workspace-gutter) 32px}
+ .topbar{margin:0 calc(-1 * var(--workspace-gutter)) 20px;padding:14px var(--workspace-gutter);background:rgba(237,243,251,.25);border-bottom:1px solid rgba(255,255,255,.36)}
+}
+</style>
 </head>
 <body><div id="app" class="app"><aside class="sidebar"><div class="brand"><strong>◈ 个人经营工作台</strong><small>CLOUD BUSINESS DESK / V2.2</small></div><nav id="nav" class="nav"></nav><div class="sidefoot"><div>● 云端同步工作台</div><div class="appstatus" id="storage-tag">正在读取本地数据</div></div></aside><main class="main"><header class="topbar"><div><div class="eyebrow" id="eyebrow">OVERVIEW</div><h1 class="page-title" id="page-title">经营概览</h1><div class="sub" id="page-sub">今日经营数据与项目动态</div></div><div class="top-actions"><div class="datepill" id="today"></div><button class="btn" id="sync-now" type="button">⟳ <span id="cloud-state">未登录</span></button><button class="btn" data-action="backup">↓ 备份数据</button></div></header><div id="content"></div></main></div><div id="modal-root"></div><div id="toast-root"></div>
 <div class="cloud-gate" id="cloud-gate" role="dialog" aria-modal="true" aria-label="云端账号登录">

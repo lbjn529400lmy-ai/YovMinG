@@ -145,6 +145,12 @@ th{background:rgba(235,241,249,.62);color:#8390a3;font-size:12px}th,td{padding:1
  .topbar{margin:0 calc(-1 * var(--workspace-gutter)) 20px;padding:14px var(--workspace-gutter);background:rgba(237,243,251,.25);border-bottom:1px solid rgba(255,255,255,.36)}
 }
 </style>
+<style>
+/* Keep the month picker anchored within the glass card and above neighboring cards. */
+.card.dashboard-month-card{position:relative;z-index:20;overflow:visible!important}
+.dashboard-month-selector{position:relative}
+.dashboard-month-popover{position:absolute;left:0;top:100%;z-index:200;max-height:calc(100vh - 20px);overflow-y:auto;visibility:hidden}
+</style>
 </head>
 <body><div id="app" class="app"><aside class="sidebar"><div class="brand"><strong>◈ 个人经营工作台</strong><small>CLOUD BUSINESS DESK / V2.2</small></div><nav id="nav" class="nav"></nav><div class="sidefoot"><div>● 云端同步工作台</div><div class="appstatus" id="storage-tag">正在读取本地数据</div></div></aside><main class="main"><header class="topbar"><div><div class="eyebrow" id="eyebrow">OVERVIEW</div><h1 class="page-title" id="page-title">经营概览</h1><div class="sub" id="page-sub">今日经营数据与项目动态</div></div><div class="top-actions"><div class="datepill" id="today"></div><button class="btn" id="sync-now" type="button">⟳ <span id="cloud-state">未登录</span></button><button class="btn" data-action="backup">↓ 备份数据</button></div></header><div id="content"></div></main></div><div id="modal-root"></div><div id="toast-root"></div>
 <div class="cloud-gate" id="cloud-gate" role="dialog" aria-modal="true" aria-label="云端账号登录">
@@ -203,10 +209,14 @@ function positionDashboardMonthPopover(){
  const btn=document.querySelector('#dashboard-month-control .dashboard-month-trigger');
  const pop=document.querySelector('#dashboard-month-popup');
  if(!dashboardPickerOpen||!btn||!pop)return;
- const r=btn.getBoundingClientRect(),width=pop.offsetWidth||300,height=pop.offsetHeight||300;
+ const anchor=document.getElementById('dashboard-month-control');
+ if(!anchor)return;
+ const r=btn.getBoundingClientRect(),container=anchor.getBoundingClientRect(),width=pop.offsetWidth||300,height=pop.offsetHeight||300;
  const left=Math.max(12,Math.min(window.innerWidth-width-12,r.right-width));
- const below=r.bottom+9,top=below+height+10<=window.innerHeight?below:Math.max(10,r.top-height-9);
- pop.style.left=left+'px';pop.style.top=top+'px';
+ const below=r.bottom+9,above=r.top-height-9;
+ const top=below+height+10<=window.innerHeight?below:(above>=10?above:Math.max(10,window.innerHeight-height-10));
+ pop.style.left=(left-container.left)+'px';pop.style.top=(top-container.top)+'px';
+ pop.style.visibility='visible';
 }
 function closeDashboardMonthPopover(){
  if(!dashboardPickerOpen)return;

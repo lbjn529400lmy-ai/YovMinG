@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "个人经营工作台",
+  "short_name": "经营工作台",
+  "description": "个人经营工作台",
+  "start_url": "/?source=homescreen",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef3f9",
+  "theme_color": "#102a57",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

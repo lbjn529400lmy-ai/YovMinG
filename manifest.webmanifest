@@ -11,7 +11,7 @@
   "theme_color": "#102a57",
   "icons": [
     {
-      "src": "/workbench-icon.png",
+      "src": "/workbench-icon-v3.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

@@ -1,5 +1,5 @@
-const CACHE_NAME='yovming-workbench-shell-v2';
-const APP_SHELL=['/','/manifest.webmanifest','/workbench-icon.png'];
+const CACHE_NAME='yovming-workbench-shell-v3';
+const APP_SHELL=['/','/manifest.webmanifest','/workbench-icon-v3.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('yovming-workbench-shell-')&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{

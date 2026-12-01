@@ -179,7 +179,7 @@ th{background:rgba(235,241,249,.62);color:#8390a3;font-size:12px}th,td{padding:1
 /* 单文件、无外部依赖。所有用户记录初始均为空。 */
 const KEY='personal_logistics_desk_cloud_v2';
 const EMPTY=()=>({version:1,customers:[],costRates:[],orders:[],payments:[],projects:[]});
-let db=EMPTY(), storageMode='初始化中', conn=null, page='dashboard', draft={}, quoteFilter='', editingOrderId=null, reportPeriod='month', reportMonth=localDate(), dashboardMonth=localDate().slice(0,7), ledgerMonth=localDate().slice(0,7), customerDetailMonth=localDate().slice(0,7), pricingTarget='cost', rateDrafts=[], modalCallback=null;
+let db=EMPTY(), storageMode='初始化中', conn=null, page='dashboard', draft={}, quoteFilter='', editingOrderId=null, reportPeriod='month', reportMonth=localDate(), dashboardMonth=shiftDashboardMonth(localDate().slice(0,7),-1), ledgerMonth=localDate().slice(0,7), customerDetailMonth=localDate().slice(0,7), pricingTarget='cost', rateDrafts=[], modalCallback=null;
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const uid=()=>('id'+Date.now().toString(36)+Math.random().toString(36).slice(2,9));
 function localDate(v=new Date()){let d=typeof v==='string'?new Date(v):v;return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
